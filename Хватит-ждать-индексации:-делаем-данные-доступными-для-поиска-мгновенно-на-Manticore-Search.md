@@ -377,7 +377,7 @@ rotating indices: successfully sent SIGHUP to searchd (pid=1).
 
 Мы можем обратиться прямо к мантикоре по http _(см. [HTTP](https://manual.manticoresearch.com/Connecting_to_the_server/HTTP))_, для этого в конфигурационном файле должен присутствовать `listen = 9308:http`. Сейчас у нас есть только один индекс `news_sql` давайте выполним в нём поиск по слову "костыль", чтобы убедиться что всё работает. Для этого достаточно выполнить GET запрос:
 
-```curl
+```bash
 curl --location --request GET 'localhost:9308/sql?query=select * from news_sql where match('\''костыль'\'')'
 ```
 
@@ -537,7 +537,7 @@ public List<News> find(@RequestParam String text) {
 
 Ранее мы вручную запустили индексирование и построили поисковый индекс.  По мере наполнения таблицы данными, индекс будет устаревать. Постоянно запускать руками переиндексирование неудобно, необходимо создать задачу, которая по расписанию будет обновлять индекс, например через `crontab`:
 
-```
+```bash
 0 1 * * * docker exec -t manticore gosu manticore indexer --all --rotate  >> /var/log/manticore_indexer.log 2>&1
 ```
 
@@ -647,7 +647,7 @@ private void insertToIndex(News news) {
 <details>
   <summary>curl на вставку записи через API</summary> 
 
-```curl
+```bash
 curl -X 'POST' \
   'http://localhost:8050/news-seacher/news' \
   -H 'accept: */*' \
@@ -663,7 +663,7 @@ curl -X 'POST' \
 
 Обратимся к поисковому real-time индексу, по `http`, например через Postman, как мы это уже делали ранее с индексом `news_sql`, чтобы убедиться что запись появилась.
 
-```curl
+```bash
 curl --location --request GET 'localhost:9308/sql?query=select * from news_rt'
 ```
 
@@ -726,7 +726,7 @@ _О распределённых индексах смотрите в руков
 
 Заметьте одну фишку, если мы ищем по `news_sql`, например все записи, у нас их не так уж и много:
 
-```curl
+```bash
 curl --location --request GET 'localhost:9308/sql?query=select * from news_sql'
 ```
 
@@ -872,7 +872,7 @@ curl --location --request GET 'localhost:9308/sql?query=select * from news_sql'
 
 Его необходимо очищать, чтобы не накапливать в нём мусор. Используем для этого TRUNCATE TABLE _(см. [Emptying an index](https://manual.manticoresearch.com/Emptying_an_index))_. Очистку необходимо проводить по расписанию ровно тогда же, когда перестраивается основной. Очистить можно по http:
 
-```curl
+```bash
 curl --location --request POST 'localhost:9308/sql?mode=raw&query=TRUNCATE TABLE news_rt '
 ```
 
@@ -931,12 +931,12 @@ private boolean containsInIndex(long id) {
 
 Проверять будем по идентификатору (метод `containsInIndex`), он есть у нас. Если нашли - обновляем, метод `updateInIndex` _(см. [Updating documents](https://manual.manticoresearch.com/Updating_documents/UPDATE))_.
 
-Давайте попробуем. Сейчас в news_rt новость: "Потерявшийся в горах американец не отвечал спасателям, потому что они звонили с незнакомого номера", а в news_sql: "Старик расстрелял пенсионный фонд из костыля". Узнаем какой у последней id и обновим через API:
+Давайте попробуем. Сейчас в `news_rt` новость: "Потерявшийся в горах американец не отвечал спасателям, потому что они звонили с незнакомого номера", а в `news_sql`: "Старик расстрелял пенсионный фонд из костыля". Узнаем какой у последней `id` и обновим через API:
 
 <details>
   <summary>curl на обновление записи через API</summary> 
 
-```curl
+```bash
 curl -X 'PUT' \
   'http://localhost:8050/news-seacher/news/1' \
   -H 'accept: */*' \
@@ -995,7 +995,7 @@ curl -X 'PUT' \
 <details>
   <summary>curl на повторное обновление записи через API</summary> 
 
-```curl
+```bash
 curl -X 'PUT' \
   'http://localhost:8050/news-seacher/news/1' \
   -H 'accept: */*' \
@@ -1164,7 +1164,7 @@ private boolean containsInIndex(long id) {
 
 Но рано радоваться, осталась ещё одна проблема: если мы сделаем поиск по слову “старик”, мы получим ту новость что хранится в `news_sql`:
 
-```curl
+```bash
 curl --location --request GET 'localhost:9308/sql?query=select * from news where match ('\''старик'\'')'
 ```
 
@@ -1196,7 +1196,7 @@ curl --location --request GET 'localhost:9308/sql?query=select * from news where
 
 Если мы сделаем поиск по слову “носки”, то найдём то что хранится в индексе `news_rt`:
 
-```curl
+```bash
 curl --location --request GET 'localhost:9308/sql?query=select * from news where match ('\''носки'\'')'
 ```
 
