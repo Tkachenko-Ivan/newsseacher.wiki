@@ -1,3 +1,26 @@
+
+***
+# Дисклеймер
+
+Описанное справедливо для Manticore Search версии 5.0.2, в других версиях поведение может отличаться, а может и нет.
+
+Для описанного ниже, есть альтернативный способ, он выглядит несколько проще.
+
+> Сделать один real-time индекс:
+> - без дублирования полей
+> - без хлопот с синхронизацией документов между индексами
+> - без проблем с удалением и обновлением документов
+> - с возможностью бэкапа: _[Backup and restore](https://manual.manticoresearch.com/dev/Securing_and_compacting_a_table/Backup_and_restore#Backup-and-restore)_
+> - с возможностью репликации: _[Setting up replication](https://manual.manticoresearch.com/Creating_a_cluster/Setting_up_replication/Setting_up_replication#Setting-up-replication)_
+
+Необходимо:
+1. Записывать в real-time индекс тогда же, когда пишете в БД
+1. Написать скрипт, который будет вместо стандартного `indexer` наполнять real-time индекс с нуля. 
+
+Однако, **если вы привязаны к необходимости использовать plain индексы**, текст ниже для вас.
+
+***
+
 Ситуация такова: есть база данных чего-то, необходимо реализовать полнотекстовый поиск по этим данным. Для полнотекстового поиска есть готовые движки, Manticore Search, например, воспользуемся: индексируем данные, - поисковик готов.
 
 Конец.
@@ -25,7 +48,7 @@
 <details>
   <summary>docker-compose.yaml (postgres)</summary>
 
-```Docker
+```yaml
 version: '3.1'
 
 services:
@@ -86,6 +109,7 @@ VALUES(
 
 <details>
   <summary>NewsController</summary>
+
 ```Java
 @CrossOrigin
 @RequestMapping(value = "news")
@@ -208,7 +232,7 @@ public class News implements Serializable {
 
 Всё по классике: Сущность - Репозиторий для взаимодействия с данными базы - Сервис для реализации бизнес логики, которой ещё нет - Контроллер для работы с клиентами.
 
-Сейчас нет ничего связанного с поиском, код из примера есть на GitHub под тегом crud: [newsseacher/tree/crud](https://github.com/Tkachenko-Ivan/newsseacher/tree/crud).
+Сейчас нет ничего связанного с поиском, код из примера есть на GitHub под тегом `crud`: [newsseacher/tree/crud](https://github.com/Tkachenko-Ivan/newsseacher/tree/crud).
 
 Прикрутим поисковик.
 
@@ -225,7 +249,7 @@ _Подробнее об установке можно прочитать в р�
 <details>
   <summary>docker-compose.yaml (postgres и manticore)</summary>
 
-```Docker
+```yaml
 version: '3.1'
 
 services:
@@ -265,7 +289,7 @@ services:
 
 ## Конфигурация Manticore Search и индексирование данных
 
-Для этого нужно указать параметры подключения в файле manticore.conf (обратите внимание на соответствующую строку в docker.compose этот файл присутствует в блоке volumes). В конфигурации необходим SQL-запрос для получения индексируемых данных - источник, и индекс:
+Для этого нужно указать параметры подключения в файле `manticore.conf` (обратите внимание на соответствующую строку в `docker.compose` этот файл присутствует в блоке `volumes`). В конфигурации необходим SQL-запрос для получения индексируемых данных - источник, и индекс:
 
 <details>
   <summary>manticore.conf (создание индекса news_sql)</summary>
@@ -323,10 +347,10 @@ _Подробнее смотрите руководство:_
 docker exec manticore gosu manticore indexer --all --rotate
 ```
 
-Если всё прошло без ошибок, то мы увидим что-то наподобии:
-
 <details>
   <summary>indexer --all --rotate</summary>
+
+Если всё прошло без ошибок, то мы увидим что-то наподобии:
 
 ```
 Manticore 5.0.2 348514c86@220530 dev
@@ -347,9 +371,9 @@ total 17 writes, 0.004 sec, 0.4 kb/call avg, 0.2 msec/call avg
 rotating indices: successfully sent SIGHUP to searchd (pid=1).
 ```
 
-</details>
-
 В папке `./manticore/data` должны появиться файлы индекса, если они имеют постфикс `.new` - перезапустите контейнер с помощью команды `docker restart manticore`.
+
+</details>
 
 Мы можем обратиться прямо к мантикоре по http _(см. [HTTP](https://manual.manticoresearch.com/Connecting_to_the_server/HTTP))_, для этого в конфигурационном файле должен присутствовать `listen = 9308:http`. Сейчас у нас есть только один индекс `news_sql` давайте выполним в нём поиск по слову "костыль", чтобы убедиться что всё работает. Для этого достаточно выполнить GET запрос:
 
@@ -1291,7 +1315,7 @@ index news
 
 Весь файл целиком можно увидеть на GitHub Gist: [manticore.conf](https://gist.github.com/Tkachenko-Ivan/9c8f8b5f98c80f902905b618878486ad#file-manticore-realtime-conf)
 
-Можем заметить что `news_delete` полностью повторяет `news_rt`. Поэтому вставка в него почти идентична, за исключением active. Можем переделать уже существующий метод вставки, чтобы он принимал индекс и значение `active`.
+Можем заметить что `news_delete` полностью повторяет `news_rt`. Поэтому вставка в него почти идентична, за исключением `active`. Можем переделать уже существующий метод вставки, чтобы он принимал индекс и значение `active`.
 
 **Не забывайте добавить в расписание очистку очередного RT-индекса с помощью `TRUNCATE TABLE`.**
 
