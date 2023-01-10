@@ -10,7 +10,7 @@
 > - без дублирования полей
 > - без хлопот с синхронизацией документов между индексами
 > - без проблем с удалением и обновлением документов
-> - с возможностью бэкапа: _[Backup and restore](https://manual.manticoresearch.com/dev/Securing_and_compacting_a_table/Backup_and_restore#Backup-and-restore)_ (в версии 5.0.2 вроде ещё нет, но на текущий момент доступно в dev gfrtnf[)
+> - с возможностью бэкапа: _[Backup and restore](https://manual.manticoresearch.com/dev/Securing_and_compacting_a_table/Backup_and_restore#Backup-and-restore)_ (в версии 5.0.2 вроде ещё нет, но на текущий момент доступно в dev сборках)
 > - с возможностью репликации: _[Setting up replication](https://manual.manticoresearch.com/Creating_a_cluster/Setting_up_replication/Setting_up_replication#Setting-up-replication)_
 
 Необходимо:
